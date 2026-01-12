@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-powered phishing detection using machine learning">
+    <title>Phishing Website Detection | Stay Safe Online</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Page Preloader -->
+    <div id="pagePreloader" class="page-preloader">
+        <!-- From Uiverse.io by kennyotsu -->
+        <div class="card">
+            <div class="loader">
+                <p>loading</p>
+                <div class="words">
+                    <span class="word">security</span>
+                    <span class="word">detection</span>
+                    <span class="word">analysis</span>
+                    <span class="word">protection</span>
+                    <span class="word">security</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Container (will be blurred) -->
+    <div id="mainContent" class="main-content-wrapper blurred">
+        <!-- Background Gradient Effects -->
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+
+        <!-- Loading Overlay (Scanner Animation) -->
+        <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+            <div class="loading-content">
+                <!-- From Uiverse.io by dovatgabriel -->
+                <div class="newtons-cradle">
+                    <div class="newtons-cradle__dot"></div>
+                    <div class="newtons-cradle__dot"></div>
+                    <div class="newtons-cradle__dot"></div>
+                    <div class="newtons-cradle__dot"></div>
+                </div>
+                <p class="loading-text">Scanning URL...</p>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- Hero Section -->
+            <header class="hero">
+                <h1 class="hero-title">
+                    Detect Phishing Websites.<br>
+                    <span class="gradient-text">Stay Safe Online.</span>
+                </h1>
+                <p class="hero-subtitle">AI-powered phishing detection using machine learning</p>
+            </header>
+
+            <!-- URL Scanner Section -->
+            <section class="scanner-section">
+                <div class="input-group">
+                    <input type="text" id="urlInput" class="url-input" placeholder="Enter website URL to scan"
+                        autocomplete="off" spellcheck="false">
+                    <button id="scanButton" class="scan-button">
+                        <span class="button-text">Scan Website</span>
+                    </button>
+                </div>
+
+                <!-- Error Message -->
+                <div id="errorMessage" class="error-message" style="display: none;"></div>
+            </section>
+
+            <!-- Result Display Section -->
+            <section id="resultSection" class="result-section" style="display: none;">
+                <div id="resultCard" class="result-card">
+                    <div class="result-icon">
+                        <svg id="resultIconSvg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+                            <!-- Icon will be dynamically inserted -->
+                        </svg>
+                    </div>
+                    <h2 id="resultTitle" class="result-title"></h2>
+                    <p id="resultDescription" class="result-description"></p>
+                    <div class="result-url">
+                        <span class="url-label">Scanned URL:</span>
+                        <span id="scannedUrl" class="url-value"></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- History Section -->
+            <section class="history-section">
+                <h2 class="history-title">Recent Scans</h2>
+                <div id="historyContainer" class="history-container">
+                    <div class="empty-state">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M24 44C35.046 44 44 35.046 44 24C44 12.954 35.046 4 24 4C12.954 4 4 12.954 4 24C4 35.046 12.954 44 24 44Z"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M24 16V24L28 28" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                        <p>No scans yet. Start by checking a URL above.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <p>Developed by Parthib Ghosh | Machine Learning Project</p>
+            </footer>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
