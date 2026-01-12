@@ -1,0 +1,19 @@
+# Python dependencies
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment variables
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Project specific
+.vscode/
+.idea/
+*.log

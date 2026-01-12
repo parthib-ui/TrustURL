@@ -5,8 +5,9 @@
 
 // ============= Configuration =============
 const API_CONFIG = {
-    // 🔧 CHANGE THIS to your API endpoint
-    baseUrl: 'http://localhost:5000',
+    // 🔧 CHANGE THIS if your API is on a different domain
+    // Empty string '' means use the same domain the site is hosted on
+    baseUrl: window.location.origin.includes('localhost') ? 'http://localhost:5000' : window.location.origin,
     endpoints: {
         predict: '/api/predict',
         health: '/api/health'

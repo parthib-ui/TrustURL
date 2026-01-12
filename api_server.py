@@ -11,7 +11,7 @@ from sklearn.linear_model import LogisticRegression
 from datetime import datetime
 import traceback
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder='.', static_url_path='')
 CORS(app)  # Enable CORS for frontend requests
 
 # ✅ Global variables for model and vectorizer
@@ -166,22 +166,13 @@ def health_check():
 
 @app.route('/')
 def home():
-    """Root endpoint"""
-    return jsonify({
-        'message': 'Phishing Detection API',
-        'version': '1.0',
-        'endpoints': {
-            'predict': '/api/predict (POST)',
-            'health': '/api/health (GET)'
-        }
-    }), 200
+    """Serve the frontend index.html"""
+    return app.send_static_file('index.html')
+
+# Load and train model on startup
+print("🚀 Initializing Phishing Detection System...")
+load_and_train_model()
 
 if __name__ == '__main__':
-    print("🚀 Starting Phishing Detection API Server...")
-    
-    # Load and train model on startup
-    if load_and_train_model():
-        print("🌐 Starting Flask server on http://localhost:5000")
-        app.run(debug=True, host='0.0.0.0', port=5000)
-    else:
-        print("❌ Failed to load model. Server not started.")
+    print("🌐 Starting Flask development server on http://localhost:5000")
+    app.run(debug=True, host='0.0.0.0', port=5000)
