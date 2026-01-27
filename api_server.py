@@ -18,10 +18,11 @@ CORS(app)  # Enable CORS for frontend requests
 model = None
 vectorizer = None
 accuracy = 0.0
+model_loaded = False  # Flag to track model loading status
 
 def load_and_train_model():
     """Load dataset and train the ML model with balanced data"""
-    global model, vectorizer, accuracy
+    global model, vectorizer, accuracy, model_loaded
     
     try:
         print("📊 Loading dataset...")
@@ -40,8 +41,8 @@ def load_and_train_model():
         
         # Sample to balance (use the smaller class size for both)
         min_samples = min(len(legitimate_df), len(phishing_df))
-        # Use a subset for faster training (max 50k per class)
-        sample_size = min(min_samples, 50000)
+        # Use a subset for faster training (max 20k per class to prevent Render timeout)
+        sample_size = min(min_samples, 20000)
         
         legitimate_sample = legitimate_df.sample(n=sample_size, random_state=42)
         phishing_sample = phishing_df.sample(n=sample_size, random_state=42)
@@ -82,11 +83,17 @@ def load_and_train_model():
         print("\n📊 Classification Report:")
         print(classification_report(y_test, y_pred))
         
+        model_loaded = True
         return True
         
+    except FileNotFoundError as e:
+        print(f"❌ Dataset file not found: {str(e)}")
+        print("⚠️ Make sure 'url_dataset.csv' is in the same directory as api_server.py")
+        return False
     except Exception as e:
         print(f"❌ Error loading model: {str(e)}")
         traceback.print_exc()
+        model_loaded = False
         return False
 
 @app.route('/api/predict', methods=['POST'])
@@ -125,11 +132,11 @@ def predict():
             }), 400
         
         # Check if model is loaded
-        if model is None or vectorizer is None:
+        if model is None or vectorizer is None or not model_loaded:
             return jsonify({
                 'error': 'Model not loaded',
-                'message': 'ML model is not initialized'
-            }), 500
+                'message': 'ML model is not initialized. The server may still be starting up.'
+            }), 503
         
         # Make prediction
         url_vec = vectorizer.transform([url])
@@ -146,23 +153,33 @@ def predict():
         
         return jsonify(response), 200
         
+    except ValueError as e:
+        # Handle validation errors specifically
+        print(f"❌ Validation error: {str(e)}")
+        return jsonify({
+            'error': 'Validation error',
+            'message': str(e)
+        }), 400
     except Exception as e:
         print(f"❌ Prediction error: {str(e)}")
         traceback.print_exc()
         return jsonify({
             'error': 'Prediction failed',
-            'message': str(e)
+            'message': 'An unexpected error occurred while processing your request.'
         }), 500
 
 @app.route('/api/health', methods=['GET'])
 def health_check():
     """Health check endpoint"""
+    status = 'healthy' if model_loaded else 'initializing'
+    status_code = 200 if model_loaded else 503
+    
     return jsonify({
-        'status': 'healthy',
-        'model_loaded': model is not None,
+        'status': status,
+        'model_loaded': model_loaded,
         'accuracy': f"{accuracy*100:.2f}%" if accuracy > 0 else "N/A",
         'timestamp': datetime.now().isoformat()
-    }), 200
+    }), status_code
 
 @app.route('/')
 def home():
@@ -171,7 +188,14 @@ def home():
 
 # Load and train model on startup
 print("🚀 Initializing Phishing Detection System...")
-load_and_train_model()
+try:
+    success = load_and_train_model()
+    if not success:
+        print("⚠️ Model loading failed. Server will start but predictions will not work.")
+        print("   Check the error messages above and ensure url_dataset.csv exists.")
+except Exception as e:
+    print(f"⚠️ Critical error during initialization: {str(e)}")
+    print("   Server will start in degraded mode. Check logs for details.")
 
 if __name__ == '__main__':
     print("🌐 Starting Flask development server on http://localhost:5000")

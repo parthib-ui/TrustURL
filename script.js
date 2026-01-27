@@ -121,13 +121,43 @@ async function scanUrl(url) {
         body: JSON.stringify({ url })
     });
 
+    // Check Content-Type header to ensure we're getting JSON
+    const contentType = response.headers.get('content-type');
+    const isJson = contentType && contentType.includes('application/json');
+
+    // Handle non-OK responses
     if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || `API Error: ${response.status}`);
+        if (isJson) {
+            try {
+                const errorData = await response.json();
+                throw new Error(errorData.message || `API Error: ${response.status}`);
+            } catch (jsonError) {
+                // If JSON parsing fails, get text response
+                const errorText = await response.text();
+                throw new Error(errorText || `API Error: ${response.status}`);
+            }
+        } else {
+            // Non-JSON error response (likely HTML error page)
+            const errorText = await response.text();
+            console.error('Non-JSON error response:', errorText);
+            throw new Error(`Server returned ${response.status}. The API may be initializing or experiencing issues.`);
+        }
     }
 
-    const data = await response.json();
-    return data;
+    // Handle successful responses
+    if (!isJson) {
+        const responseText = await response.text();
+        console.error('Expected JSON but got:', responseText);
+        throw new Error('Server returned non-JSON response. Please check if the API is properly configured.');
+    }
+
+    try {
+        const data = await response.json();
+        return data;
+    } catch (jsonError) {
+        console.error('JSON parsing error:', jsonError);
+        throw new Error('Failed to parse server response. The API may be returning invalid data.');
+    }
 }
 
 /**
@@ -257,8 +287,13 @@ async function checkApiHealth() {
         const response = await fetch(endpoint);
 
         if (response.ok) {
-            const data = await response.json();
-            console.log('✅ API Health Check:', data);
+            const contentType = response.headers.get('content-type');
+            if (contentType && contentType.includes('application/json')) {
+                const data = await response.json();
+                console.log('✅ API Health Check:', data);
+            } else {
+                console.warn('⚠️ API health endpoint returned non-JSON response');
+            }
         } else {
             console.warn('⚠️ API server returned non-OK status:', response.status);
         }
